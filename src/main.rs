@@ -6,6 +6,7 @@ mod db;
 mod error;
 mod export;
 mod input;
+mod qr;
 #[cfg(test)]
 mod tests;
 mod ui;

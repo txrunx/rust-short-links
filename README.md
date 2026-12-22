@@ -2,7 +2,7 @@
 
 Short links and QR codes that you can redirect later, with click counts. One small Rust program with a web dashboard and sign-in.
 
-![A short link with its QR code and clicks per day](docs/links.jpg)
+![A short link with its QR code and clicks per day](/docs/links.jpg)
 
 ## What it does
 
