@@ -12,8 +12,6 @@ pub struct Config {
     pub server: Server,
     #[serde(default)]
     pub apps: Apps,
-    #[serde(default)]
-    pub links: Links,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -72,11 +70,21 @@ pub struct Server {
     pub data_file: PathBuf,
     /// Turn on when the site is served over HTTPS.
     pub secure_cookies: bool,
+    /// The address people type, like "https://example.com". Used in links that leave this site.
+    pub site: String,
+}
+
+impl Server {
+    fn check(&self) -> Result<(), String> {
+        let host = self.site.strip_prefix("https://").or_else(|| self.site.strip_prefix("http://")).unwrap_or("");
+        if self.site.is_empty() || (!host.is_empty() && !host.contains(['/', '?', '#', ' ', '@'])) { return Ok(()) }
+        Err("server.site must look like https://example.com, with nothing after the name".into())
+    }
 }
 
 impl Default for Server {
     fn default() -> Self {
-        Self { address: "127.0.0.1:8080".into(), data_file: "data/app.redb".into(), secure_cookies: false }
+        Self { address: "127.0.0.1:8080".into(), data_file: "data/app.redb".into(), secure_cookies: false, site: String::new() }
     }
 }
 
@@ -97,21 +105,6 @@ impl Default for Apps {
     }
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct Links {
-    /// What short links start with, like "https://go.example.com".
-    pub site: String,
-}
-
-impl Links {
-    fn check(&self) -> Result<(), String> {
-        let host = self.site.strip_prefix("https://").or_else(|| self.site.strip_prefix("http://")).unwrap_or("");
-        if self.site.is_empty() || (!host.is_empty() && !host.contains(['/', '?', '#', ' ', '@'])) { return Ok(()) }
-        Err("links.site must look like https://go.example.com, with nothing after the name".into())
-    }
-}
-
 pub struct Logo {
     pub content_type: &'static str,
     pub bytes: Vec<u8>,
@@ -129,7 +122,7 @@ impl Config {
                 return Err(format!("colors.{key} must look like #2563eb, got {value:?}"));
             }
         }
-        config.links.check()?;
+        config.server.check()?;
         Ok(config)
     }
 

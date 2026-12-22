@@ -15,9 +15,7 @@ sidebar = "#101828"
 address = "127.0.0.1:8080"     # this computer only
 data_file = "data/app.redb"
 secure_cookies = false         # set to true when served over HTTPS
+site = ""                      # the public address, like "https://example.com"
 
 [apps]
 links = true                   # short links and QR codes
-
-[links]
-site = ""                      # what short links start with, like "https://go.example.com"
